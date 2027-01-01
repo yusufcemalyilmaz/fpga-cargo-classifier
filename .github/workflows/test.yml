@@ -1,0 +1,12 @@
+name: test
+on: [push, pull_request]
+jobs:
+  ghdl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ghdl
+      - run: |
+          ghdl -a --std=08 src/hcsr04.vhd src/seg7_dec.vhd src/cargo_top.vhd sim/tb_cargo.vhd
+          ghdl -e --std=08 tb_cargo
+          ghdl -r --std=08 tb_cargo
