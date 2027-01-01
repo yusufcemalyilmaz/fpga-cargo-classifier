@@ -1,6 +1,6 @@
 # FPGA Cargo Size Classifier
 
-![test](https://github.com/zup3rtr4mp/fpga-cargo-classifier/actions/workflows/test.yml/badge.svg)
+![test](https://github.com/yusufcemalyilmaz/fpga-cargo-classifier/actions/workflows/test.yml/badge.svg)
 
 Place a box on the rig and a BASYS3 measures its height, width and depth with four ultrasonic
 sensors, computes the volume, and shows it on the 7-segment display with a Small / Medium / Large LED.
