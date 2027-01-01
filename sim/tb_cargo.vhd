@@ -26,14 +26,34 @@ begin
   end generate;
 
   process
+    variable shown : natural;
+    procedure read_display(value : out natural) is
+      type rom_t is array (0 to 9) of std_logic_vector(6 downto 0);
+      constant ROM : rom_t := ("1000000","1111001","0100100","0110000","0011001",
+                               "0010010","0000010","1111000","0000000","0010000");
+      variable acc, weight : natural;
+      variable sel : std_logic_vector(3 downto 0);
+    begin
+      acc := 0; weight := 1;
+      for i in 0 to 3 loop
+        sel := "1111"; sel(i) := '0';
+        if an /= sel then wait until an = sel; end if;
+        wait for 1 us;
+        for k in 0 to 9 loop
+          if seg = ROM(k) then acc := acc + k * weight; end if;
+        end loop;
+        weight := weight * 10;
+      end loop;
+      value := acc;
+    end procedure;
     procedure box(h, w, d : natural; leds : std_logic_vector(2 downto 0); name : string) is
     begin
       dist <= (16 - h, (31 - w) / 2, (31 - w) - (31 - w) / 2, 27 - d);
       wait for 1500 ms;
       assert led(15) = '1' and led(2 downto 0) = leds and to_integer(unsigned(led(12 downto 8))) = h
         report name & " wrong" severity failure;
-      assert << signal .tb_cargo.dut.volume : natural range 0 to 16383 >> = h * w * d
-        report name & " volume wrong" severity failure;
+      read_display(shown);            -- read the number back from the 7-segment pins
+      assert shown = h * w * d report name & " volume wrong" severity failure;
       report name & ": " & integer'image(h*w*d) & " cm^3 ok";
     end procedure;
   begin
